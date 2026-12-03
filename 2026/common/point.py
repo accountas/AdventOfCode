@@ -1,5 +1,6 @@
 
 from functools import total_ordering
+from operator import add, sub, mul
 
 @total_ordering
 class Point:
@@ -15,15 +16,15 @@ class Point:
         return self.values == other.values
 
     def __add__(self, other):
-        return Point(*(a + b for a, b in zip(self.values, other.values)))
+        return Point._wrap(list(map(add, self.values, other.values)))
 
     def __sub__(self, other):
-        return Point(*(a - b for a, b in zip(self.values, other.values)))
+        return Point._wrap(list(map(sub, self.values, other.values)))
 
     def __mul__(self, other):
         if isinstance(other, Point):
-            return Point(*(a * b for a, b in zip(self.values, other.values)))
-        return Point(*(a * other for a in self.values))
+            return Point._wrap(list(map(mul, self.values, other.values)))
+        return Point._wrap([a * other for a in self.values])
 
     def __getitem__(self, idx):
         return self.values[idx]
@@ -33,9 +34,15 @@ class Point:
 
     def __hash__(self) -> int:
         return hash(tuple(self.values))
-    
+
     def __lt__(self, other):
         return self.values < other.values
+
+    @classmethod
+    def _wrap(cls, values):
+        p = cls.__new__(cls)
+        p.values = values
+        return p
 
     @staticmethod
     def _make_property(index: int):
