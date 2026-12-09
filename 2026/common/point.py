@@ -13,7 +13,9 @@ class Point:
         return f"Point({', '.join(map(str, self.values))})"
 
     def __eq__(self, other):
-        return self.values == other.values
+        if isinstance(other, Point):
+            return self.values == other.values
+        return False
 
     def __add__(self, other):
         return Point._wrap(list(map(add, self.values, other.values)))
